@@ -5,12 +5,13 @@ import { getSfx } from '../systems/Audio.js';
 /** 简单粒子爆散（复用同一套资源，避免重复创建发射器） */
 export function burst(scene, x, y, key = 'spark-ice', count = 12, spread = 120) {
   const em = scene.burstEmitter;
-  if (!em) return;
+  // 场景重启后旧的发射器已被销毁（anims 变成 null），此时不能再往里发粒子
+  if (!em || !em.anims) return;
   em.emitParticleAt(x, y, count);
 }
 
 export function ensureBurstEmitter(scene) {
-  if (scene.burstEmitter) return;
+  if (scene.burstEmitter && scene.burstEmitter.anims) return;
   const em = scene.add.particles(0, 0, 'spark-ice', {
     speed: { min: 60, max: 260 },
     angle: { min: 0, max: 360 },

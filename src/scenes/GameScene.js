@@ -37,6 +37,12 @@ export default class GameScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, w, GAME_HEIGHT + 200);
     this.physics.world.gravity.y = TUNING.gravity;
 
+    // 场景重启（再玩一次 / 下一关）时清掉上一轮遗留的引用，避免用到已销毁的发射器
+    this.burstEmitter = null;
+    this.events.once('shutdown', () => {
+      this.burstEmitter = null;
+    });
+
     this.builder = new LevelBuilder(this, this.level);
     this.world = this.builder.build();
 
