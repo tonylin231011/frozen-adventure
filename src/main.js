@@ -43,7 +43,9 @@ const config = {
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    expandParent: true,
+    // 不再用 expandParent：它会把父容器写成固定的 1280×720 像素，
+    // 平板旋转/浏览器工具栏收起后画布就不再跟着视口缩放。
+    expandParent: false,
   },
   physics: {
     default: 'arcade',
@@ -89,8 +91,16 @@ try {
  * 这里在 300ms / 1200ms 各补一次刷新，避免画布停在 0 宽高。
  */
 const refreshScale = () => {
-  try { game.scale.refresh(); } catch (e) { /* ignore */ }
+  // 关键：resize 事件触发时浏览器还没重排，此刻读父容器尺寸拿到的还是旧值，
+  // 必须等一帧之后再 updateBounds + refresh。
+  requestAnimationFrame(() => {
+    try {
+      game.scale.updateBounds();
+      game.scale.refresh();
+    } catch (e) { /* ignore */ }
+  });
 };
+window.__refreshScale__ = refreshScale;
 window.addEventListener('resize', refreshScale);
 window.addEventListener('orientationchange', () => {
   setTimeout(refreshScale, 300);

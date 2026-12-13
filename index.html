@@ -114,14 +114,13 @@
     show('未处理的 Promise 异常', (r && (r.stack || r.message)) ? (r.stack || r.message) : String(r));
   });
 
-  /* 首屏兜底：12 秒后还没有像样的画面，就把现场信息亮出来 */
+  /* 首屏兜底：25 秒后还没有游戏实例，才把现场信息亮出来（平板下载慢，别误报） */
   setTimeout(function () {
-    var cv = document.querySelector('#game canvas');
-    var ok = cv && cv.width > 8 && cv.height > 8 && cv.style.display !== 'none';
     var g = window.__FROZEN__;
-    if (ok && g && g.scene && g.scene.isActive('Menu')) return;
-    show('首屏没有正常渲染（12 秒）', info());
-  }, 12000);
+    var cv = document.querySelector('#game canvas');
+    if (g || (cv && cv.width > 8 && cv.height > 8)) return;
+    show('首屏没有正常渲染（25 秒）', info());
+  }, 25000);
 })();
 </script>
 
