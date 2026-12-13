@@ -21,9 +21,9 @@ const THEMES = {
       { root: 5, minor: false },
     ],
     motif: [0, 4, 7, 4, 2, 0, 5, 7],
-    padLevel: 0.030,
-    melodyLevel: 0.058,
-    bellLevel: 0.020,
+    padLevel: 0.015,
+    motifLevel: 0.026,
+    bellLevel: 0.011,
   },
   town: {
     tempo: 88,
@@ -35,9 +35,9 @@ const THEMES = {
       { root: 2, minor: true },
     ],
     motif: [0, 2, 4, 7, 4, 2, 5, 0],
-    padLevel: 0.026,
-    melodyLevel: 0.060,
-    bellLevel: 0.022,
+    padLevel: 0.014,
+    motifLevel: 0.028,
+    bellLevel: 0.012,
   },
   ice: {
     tempo: 72,
@@ -49,9 +49,9 @@ const THEMES = {
       { root: 7, minor: true },
     ],
     motif: [0, 7, 4, 9, 7, 2, 4, 0],
-    padLevel: 0.032,
-    melodyLevel: 0.056,
-    bellLevel: 0.026,
+    padLevel: 0.015,
+    motifLevel: 0.026,
+    bellLevel: 0.013,
   },
   forest: {
     tempo: 82,
@@ -63,9 +63,9 @@ const THEMES = {
       { root: 7, minor: true },
     ],
     motif: [0, 3, 5, 7, 5, 3, 4, 7],
-    padLevel: 0.028,
-    melodyLevel: 0.056,
-    bellLevel: 0.020,
+    padLevel: 0.014,
+    motifLevel: 0.026,
+    bellLevel: 0.011,
   },
   castle: {
     tempo: 66,
@@ -77,9 +77,9 @@ const THEMES = {
       { root: 2, minor: true },
     ],
     motif: [0, 4, 7, 11, 7, 4, 9, 2],
-    padLevel: 0.034,
-    melodyLevel: 0.052,
-    bellLevel: 0.024,
+    padLevel: 0.014,
+    motifLevel: 0.024,
+    bellLevel: 0.012,
   },
   final: {
     tempo: 100,
@@ -91,9 +91,9 @@ const THEMES = {
       { root: 5, minor: false },
     ],
     motif: [0, 7, 3, 10, 7, 3, 5, 0],
-    padLevel: 0.032,
-    melodyLevel: 0.060,
-    bellLevel: 0.024,
+    padLevel: 0.015,
+    motifLevel: 0.028,
+    bellLevel: 0.012,
   },
 };
 
@@ -234,34 +234,31 @@ export class MusicManager {
     const third = chord.minor ? 4 : 3;
     const base = th.root + chord.root;
 
-    // ---- 和弦垫：每 4 拍换一次，缓起缓落 ----
+    // ---- 和弦垫：每 4 拍换一次，缓起缓落（只铺底色，不做主角） ----
     if (inBar === 0) {
       const dur = stepDur * 18;
-      this._note(base, t, dur, th.padLevel, 0.15, 0.35);
-      this._note(base + third + 7, t + 0.05, dur, th.padLevel * 0.7, 0.15, 0.4);
-      this._note(base + 12, t + 0.1, dur, th.padLevel * 0.45, 0.2, 0.45);
+      this._note(base, t, dur, th.padLevel, 0.25, 0.25);
+      this._note(base + third + 7, t + 0.05, dur, th.padLevel * 0.6, 0.28, 0.3);
     }
 
     // ---- 低音：两小节一次，稳定的地板 ----
     if (inBar === 0) {
-      this._note(base - 12, t, stepDur * 14, th.padLevel * 1.1, 0.1, 0.45);
+      this._note(base - 12, t, stepDur * 14, th.padLevel * 0.9, 0.2, 0.4);
     }
 
-    // ---- 旋律：一句 4 音，隔拍呼吸 ----
-    if (inBar % 4 === 0) {
-      const idx = (inBar / 4) | 0;
-      const n = th.motif[idx + (phrase ? 4 : 0)];
-      if (n !== null && n !== undefined) {
-        const shift = phrase ? 2 : 0;
-        this._note(base + n + shift, t + 0.02, stepDur * 4.2, th.melodyLevel, 0.08, 0.8);
-        // 低一个三度的和声，音量很轻，听起来更“像歌”
-        this._note(base + n + shift - third, t + 0.06, stepDur * 3.2, th.melodyLevel * 0.35, 0.1, 0.85);
+    // ---- 音乐盒小句：每两小节只在开头轻轻弹 4 个音，其余时间留白 ----
+    if (inBar === 0 && bar % 2 === 0) {
+      const seed = phrase ? 4 : 0;
+      for (let i = 0; i < 4; i++) {
+        const n = th.motif[seed + i];
+        if (n === null || n === undefined) continue;
+        const tt = t + i * stepDur * 2.2;
+        this._box(base + n + 12, tt, th.motifLevel);
       }
     }
 
-    // ---- 铃铛：只在乐句开头点缀两次 ----
+    // ---- 铃铛：乐句头一声 ----
     if (step % 64 === 0) this._bell(base + 19, t, th.bellLevel);
-    if (step % 64 === 32) this._bell(base + 17, t, th.bellLevel * 0.6);
   }
 
   /**
@@ -313,6 +310,23 @@ export class MusicManager {
     o2.start(t);
     o1.stop(t + dur + 0.1);
     o2.stop(t + dur + 0.1);
+  }
+
+  /** 音乐盒/八音盒质地的短音：快速起音 + 长尾衰减，非常轻 */
+  _box(midi, t, level) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const f = midiToFreq(midi);
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = f;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(level, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+    osc.connect(g).connect(this.master);
+    osc.start(t);
+    osc.stop(t + 0.9);
   }
 
   _bell(midi, t, level) {
