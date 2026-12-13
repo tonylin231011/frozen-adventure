@@ -1,0 +1,43 @@
+{
+  "canvasW": 256,
+  "canvasH": 336,
+  "charH": 300,
+  "groups": {
+    "idle": [
+      "idle-0",
+      "idle-1",
+      "idle-2"
+    ],
+    "run": [
+      "run-0",
+      "run-1",
+      "run-2",
+      "run-3"
+    ],
+    "jump": [
+      "jump-0",
+      "jump-1"
+    ],
+    "fall": [
+      "fall-0",
+      "fall-1"
+    ],
+    "land": [
+      "land-0",
+      "land-1"
+    ],
+    "magic": [
+      "magic-0",
+      "magic-1",
+      "magic-2"
+    ],
+    "hurt": [
+      "hurt-0",
+      "hurt-1"
+    ],
+    "victory": [
+      "victory-0",
+      "victory-1"
+    ]
+  }
+}

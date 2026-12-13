@@ -1,0 +1,6 @@
+node_modules/
+assets-raw/
+test-artifacts/
+*.log
+gh-login.log*
+.vite/
