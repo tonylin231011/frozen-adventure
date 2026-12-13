@@ -12,12 +12,34 @@ import SettingsScene from './scenes/SettingsScene.js';
 import HowToPlayScene from './scenes/HowToPlayScene.js';
 import EndingScene from './scenes/EndingScene.js';
 
+/**
+ * 平板（尤其国产 ROM 的内置浏览器 / 旧 WebView）经常会禁用 WebGL，
+ * 或者对 powerPreference 报错。这里先探测，失败就直接用 Canvas 渲染，
+ * 宁可少点特效，也不要出现“只有一片蓝底”的情况。
+ */
+function detectWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    const opts = { failIfMajorPerformanceCaveat: false };
+    const gl = c.getContext('webgl', opts) || c.getContext('experimental-webgl', opts);
+    if (!gl) return false;
+    const lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+const useWebGL = detectWebGL();
+
 const config = {
-  type: Phaser.AUTO,
+  type: useWebGL ? Phaser.AUTO : Phaser.CANVAS,
   parent: 'game',
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
   backgroundColor: '#0b1f33',
+  banner: false,
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -31,11 +53,7 @@ const config = {
       fps: 60,
     },
   },
-  render: {
-    antialias: true,
-    roundPixels: false,
-    powerPreference: 'high-performance',
-  },
+  render: useWebGL ? { antialias: true, roundPixels: false } : { antialias: true, roundPixels: false, pixelArt: false },
   input: {
     activePointers: 3,
   },
@@ -54,5 +72,29 @@ const config = {
   ],
 };
 
-const game = new Phaser.Game(config);
-window.__FROZEN__ = game; // 供自动化测试读取状态
+let game = null;
+try {
+  game = new Phaser.Game(config);
+  window.__FROZEN__ = game; // 供自动化测试读取状态
+  window.__FROZEN_RENDERER__ = useWebGL ? 'webgl' : 'canvas';
+} catch (err) {
+  if (window.__DIAG__) {
+    window.__DIAG__('创建游戏失败', (err && (err.stack || err.message)) || String(err));
+  }
+  throw err;
+}
+
+/**
+ * 平板浏览器 UI 收起/展开、旋转屏幕时视口尺寸会晚一步确定，
+ * 这里在 300ms / 1200ms 各补一次刷新，避免画布停在 0 宽高。
+ */
+const refreshScale = () => {
+  try { game.scale.refresh(); } catch (e) { /* ignore */ }
+};
+window.addEventListener('resize', refreshScale);
+window.addEventListener('orientationchange', () => {
+  setTimeout(refreshScale, 300);
+  setTimeout(refreshScale, 1000);
+});
+setTimeout(refreshScale, 300);
+setTimeout(refreshScale, 1200);

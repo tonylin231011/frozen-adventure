@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script type="module" crossorigin src="./assets/polyfills-XwSloUTb.js"></script>
+
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18,7 +20,12 @@
     touch-action: none;
     overscroll-behavior: none;
   }
-  #game { width: 100%; height: 100%; }
+  #game {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+  }
+  #game canvas { display: block; }
   #rotate-hint {
     position: fixed; inset: 0; display: none; z-index: 20;
     background: linear-gradient(160deg, #12395e, #0b1f33);
@@ -31,9 +38,25 @@
   @media (orientation: portrait) and (max-width: 900px) {
     #rotate-hint { display: flex; }
   }
+
+  /* 现场诊断面板：只在出错或首屏超时时出现 */
+  #diag {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: none;
+    max-height: 62%; overflow: auto;
+    background: rgba(10, 16, 24, 0.94);
+    border-top: 3px solid #ff5d73;
+    color: #ffd9df; padding: 12px 16px 16px;
+    font: 13px/1.55 ui-monospace, "SFMono-Regular", Consolas, "Courier New", monospace;
+    white-space: pre-wrap; word-break: break-all;
+    -webkit-user-select: text; user-select: text;
+  }
+  #diag b { color: #ff8fa0; }
 </style>
-  <script type="module" crossorigin src="./assets/index-DM22WrDo.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/phaser-BneZG86t.js">
+  <script type="module" crossorigin src="./assets/index-CTFeCPib.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/phaser-st5eHfnL.js">
+  <script type="module">import.meta.url;import("_").catch(()=>1);(async function*(){})().next();if(location.protocol!="file:"){window.__vite_is_modern_browser=true}</script>
+  <script type="module">!function(){if(window.__vite_is_modern_browser)return;console.warn("vite: loading legacy chunks, syntax error above and the same error below should be ignored");var e=document.getElementById("vite-legacy-polyfill"),n=document.createElement("script");n.src=e.src,n.onload=function(){System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))},document.body.appendChild(n)}();</script>
 </head>
 <body>
 <div id="game"></div>
@@ -41,5 +64,75 @@
   <div class="icon">📱↻</div>
   <div class="txt">请把平板横过来玩哦</div>
 </div>
+<div id="diag"></div>
+
+<script>
+/* ES5 现场诊断：出问题时直接在屏幕上说明原因，避免只剩下蓝屏 */
+(function () {
+  var box = null;
+  function el() {
+    if (!box) box = document.getElementById('diag');
+    return box;
+  }
+  function show(title, detail) {
+    var b = el();
+    if (!b) return;
+    var cur = b.getAttribute('data-n') ? parseInt(b.getAttribute('data-n'), 10) : 0;
+    b.setAttribute('data-n', String(cur + 1));
+    b.style.display = 'block';
+    b.innerHTML += '【' + title + '】\n' + detail + '\n\n';
+  }
+  window.__DIAG__ = show;
+
+  function info() {
+    var c = document.createElement('canvas');
+    var gl = null, gl2 = null, err = '';
+    try {
+      gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      gl2 = c.getContext('webgl2');
+    } catch (e) { err = e && e.message ? e.message : String(e); }
+    var cv = document.querySelector('#game canvas');
+    var size = cv ? (cv.width + 'x' + cv.height + ' css=' + cv.style.width + '/' + cv.style.height) : '无 canvas';
+    var g = window.__FROZEN__;
+    var renderer = '未知';
+    try {
+      if (g && g.renderer) renderer = (g.renderer.type === 1 ? 'Canvas' : (g.renderer.type === 2 ? 'WebGL' : g.renderer.type));
+    } catch (e3) {}
+    return [
+      'UA: ' + navigator.userAgent,
+      'WebGL1: ' + (gl ? 'OK' : '不支持') + '  WebGL2: ' + (gl2 ? 'OK' : '不支持') + (err ? '  异常:' + err : ''),
+      '渲染器: ' + renderer,
+      '视口: ' + window.innerWidth + 'x' + window.innerHeight + '  DPR:' + (window.devicePixelRatio || 1),
+      '画布: ' + size,
+      '场景: ' + (g && g.scene && g.scene.getScenes(true).length ? g.scene.getScenes(true).map(function (s) { return s.scene.key; }).join(',') : '无')
+    ].join('\n');
+  }
+  window.__DIAGSNAP__ = info;
+
+  window.addEventListener('error', function (e) {
+    var msg = e && e.message ? e.message : 'unknown';
+    var where = e && e.filename ? ('\n位置: ' + e.filename + ':' + (e.lineno || 0) + ':' + (e.colno || 0)) : '';
+    show('脚本错误', msg + where);
+  }, true);
+
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    show('未处理的 Promise 异常', (r && (r.stack || r.message)) ? (r.stack || r.message) : String(r));
+  });
+
+  /* 首屏兜底：12 秒后还没有像样的画面，就把现场信息亮出来 */
+  setTimeout(function () {
+    var cv = document.querySelector('#game canvas');
+    var ok = cv && cv.width > 8 && cv.height > 8 && cv.style.display !== 'none';
+    var g = window.__FROZEN__;
+    if (ok && g && g.scene && g.scene.isActive('Menu')) return;
+    show('首屏没有正常渲染（12 秒）', info());
+  }, 12000);
+})();
+</script>
+
+  <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
+  <script nomodule crossorigin id="vite-legacy-polyfill" src="./assets/polyfills-legacy-Dgyqv48U.js"></script>
+  <script nomodule crossorigin id="vite-legacy-entry" data-src="./assets/index-legacy-BVPRHmBq.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
 </body>
 </html>
