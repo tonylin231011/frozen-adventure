@@ -11,9 +11,9 @@ function surface(s, key, w, h, paint) {
 export function stage(s) {
   surface(s, 'warm', 128, 128, (c) => {
     const glow = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-    glow.addColorStop(0, '#ffb545a8');
-    glow.addColorStop(0.4, '#ff900069');
-    glow.addColorStop(1, '#ff720000');
+    glow.addColorStop(0, 'rgba(255,181,69,0.658824)');
+    glow.addColorStop(0.4, 'rgba(255,144,0,0.411765)');
+    glow.addColorStop(1, 'rgba(255,114,0,0)');
     c.fillStyle = glow;
     c.fillRect(0, 0, 128, 128);
   });
@@ -35,16 +35,16 @@ export function stage(s) {
     .setDepth(21);
   surface(s, 'haze', 640, 360, (c) => {
     const g = c.createRadialGradient(320, 176, 105, 320, 176, 363);
-    g.addColorStop(0, '#03132e00');
-    g.addColorStop(0.7, '#04163838');
-    g.addColorStop(1, '#000925bb');
+    g.addColorStop(0, 'rgba(3,19,46,0)');
+    g.addColorStop(0.7, 'rgba(4,22,56,0.219608)');
+    g.addColorStop(1, 'rgba(0,9,37,0.733333)');
     c.fillStyle = g;
     c.fillRect(0, 0, 640, 360);
     const v = c.createLinearGradient(0, 0, 0, 360);
-    v.addColorStop(0, '#02112eaa');
-    v.addColorStop(0.36, '#08154000');
-    v.addColorStop(0.83, '#0e153a00');
-    v.addColorStop(1, '#01143099');
+    v.addColorStop(0, 'rgba(2,17,46,0.666667)');
+    v.addColorStop(0.36, 'rgba(8,21,64,0)');
+    v.addColorStop(0.83, 'rgba(14,21,58,0)');
+    v.addColorStop(1, 'rgba(1,20,48,0.6)');
     c.fillStyle = v;
     c.fillRect(0, 0, 640, 360);
   });
