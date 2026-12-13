@@ -55,7 +55,9 @@ const config = {
       fps: 60,
     },
   },
-  render: useWebGL ? { antialias: true, roundPixels: false } : { antialias: true, roundPixels: false, pixelArt: false },
+  render: useWebGL
+    ? { antialias: true, roundPixels: false }
+    : { antialias: true, roundPixels: false, pixelArt: false },
   input: {
     activePointers: 3,
   },
@@ -97,7 +99,9 @@ const refreshScale = () => {
     try {
       game.scale.updateBounds();
       game.scale.refresh();
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      /* ignore */
+    }
   });
 };
 window.__refreshScale__ = refreshScale;

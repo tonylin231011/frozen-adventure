@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#0d2a4a" />
-<title>冰雪奇缘：魔法王国大冒险</title>
+<title>极光之誓 · 冰雪奇缘</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3C/svg%3E" />
 <style>
   html, body {
@@ -74,7 +74,7 @@
     var cur = b.getAttribute('data-n') ? parseInt(b.getAttribute('data-n'), 10) : 0;
     b.setAttribute('data-n', String(cur + 1));
     b.style.display = 'block';
-    b.innerHTML += '【' + title + '】\n' + detail + '\n\n';
+    b.textContent += '【' + title + '】\n' + detail + '\n\n';
   }
   window.__DIAG__ = show;
 

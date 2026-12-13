@@ -1,71 +1,46 @@
-# 冰雪奇缘：魔法王国大冒险 (Frozen Adventure)
+# 极光之誓 · 冰雪奇缘
 
-面向 5～6 岁儿童的高清 2D 卡通横版冒险游戏。Phaser 3 + Vite + JavaScript，浏览器运行，优先适配 Android 平板横屏，用于家庭私人娱乐。
+在 [frozen-adventure](https://github.com/tonylin231011/frozen-adventure) 的五章地图与角色动作基础上制作。沿用 Phaser 3、Vite 和 JavaScript。新增的冰鹿主视觉位于 `public/assets/ui/aurora.png`。场内的极光、冰面、冰晶棱面、冲刺残影、光环和雪粒由程序绘制。原有的美术记录、设计文档及旧的测试报告保留用于追溯，当前版本玩法以本页为准。
 
-> 当前版本：**第一关 MVP 已可完整游玩**（从主菜单进入 → 移动/跳跃/魔法/收集/受伤复活 → 终点过关 → 存档解锁）。第 2～5 关有完整关卡数据与独立场景美术，但部分新机制尚未实现，详见 `DEVELOPMENT_LOG.md` 的「当前状态」。
+## 开始游戏
 
----
+离线版直接用桌面浏览器打开 `Aurora.html`，无需安装。触屏请横屏游玩。网页托管时上传整个 `dist/` 目录，入口为 `index.html`。浏览器通常需点击或按键后才会播放音乐。
 
-## 快速开始
-
-```bash
-npm install      # 安装依赖
-npm run dev      # 启动开发服务器，默认 http://localhost:5180/
-npm run build    # 生产构建，输出到 dist/
-npm run preview  # 本地预览 dist 构建产物
-```
-
-其他脚本：
-
-| 命令 | 作用 |
+| 按键 | 动作 |
 | --- | --- |
-| `npm run assets` | 重新加工 `assets-raw/` 里的原始素材到 `public/assets/`（需要 Python + pillow/numpy/scipy） |
-| `npm run elsa` | 单独重新处理艾莎 20 帧动作素材（抠图 + 身高归一化） |
-| `npm run test:play` | 真实浏览器功能验收（15 项），需要先启动 dev server |
-| `npm run test:run` | 自动试玩机器人：让程序自己从起点玩到终点，验证关卡可通关 |
+| A / D 或 ← / → | 移动，冰面有惯性 |
+| 空格、W 或 ↑ | 跳跃，按住可跳得更高 |
+| J | 冻结敌人、点亮祭坛、击碎冰砖并在前方生成临时冰阶 |
+| K 或 Shift | 朝面向方向冲刺，空中可用，冲刺时能击碎敌人 |
+| Esc 或 P | 暂停或继续 |
+| 主界面 T、Enter | 切换模式、进入冒险 |
 
-> 自动化测试需要本机安装 Edge（Chromium 内核）：`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`。
+连续拾取道具或击破敌人达到 8 连击时触发极光爆发，持续 5 秒。护盾能抵挡攻击，仍需避开深渊。此时冲刺和施法冷却缩短，吸附附近的冰晶与雪花。连击中断会重新计数。
 
----
+- **旅途**初始 3 颗心，检查点可以反复重试。
+- **试炼**初始 2 颗心，生命耗尽重开当前章。前四章有追踪落冰，第五章首领攻势加强。每章必须收集至少 3 枚悬空的菱形标记冰晶，宝箱奖励不计入该目标。
+- 第三章需点亮 3 座祭坛，第四章需点亮 2 座。可在高台上接触祭坛，或在附近跳起施法。最后一章跳起施法攻击风暴之心，红色预警出现后迅速移开，最后拾取掉落的核心。
+- 目标时间、无伤、至少 8 连击每满足一项提升一级，最高 S 级。超时仍可通关。两模式共享章节解锁，分别保存各章最佳等级与同等级最快时间。
+- 存档沿用 `frozen_adventure_save_v1`，受浏览器、站点和文件路径影响。原网页上的进度不会自动转移到本地文件。在设置里连续两次确认清除存档会重置所有进度。
 
-## 操作方式
+## 开发与构建
 
-- 键盘：`←`/`→`（A/D）移动，`↑`/`W`/`空格` 跳跃（长按跳更高），`J` 释放冰雪魔法，右上角按钮或 `Esc` 暂停。
-- 触屏（平板）：左下角左右方向按钮，右下角跳跃按钮（大按钮）与魔法按钮；顶部显示生命、雪花数、冰晶数、暂停键；底部是关卡进度条。
-- 所有触控判定区都大于图标本身，适合幼儿手指。
+使用 Node.js 22 或 24，在项目根目录运行以下命令。
 
-## 目录结构
-
-```
-index.html              入口（横屏适配、触控优化）
-src/
-  main.js               游戏实例与场景注册
-  config.js             分辨率、物理手感参数、层级、配色
-  data/assets.js        素材清单
-  data/levels.js        五个关卡的数据（平台/道具/敌人/机关/提示…）
-  objects/Player.js     艾莎：移动、跳跃、动画状态机
-  objects/Enemy.js      敌人与危害物（雪人、冰灵、雪球、冰柱、风暴云）
-  systems/LevelBuilder.js  数据驱动建关：背景视差、地形、道具、敌人、机关
-  systems/SaveManager.js   LocalStorage 存档
-  systems/Audio.js       WebAudio 实时合成音效
-  systems/Music.js       程序化原创背景音乐（每关不同主题）
-  ui/UiFactory.js       全部 UI 纹理与控件（Graphics 程序化生成，无外部图片）
-  scenes/               Boot / Preload / Menu / WorldMap / Game / Hud / Pause /
-                        LevelComplete / Settings / HowToPlay / Ending
-tools/                  素材加工与自动化测试脚本
-public/assets/          游戏运行素材（elsa / enemy / item / tile / prop / bg / ui）
-assets-raw/             原始生成图与预览（可追溯）
-dist/                   生产构建产物
+```sh
+npm ci
+npm run dev
+npm run build
+npm run offline
 ```
 
-## 文档
+`build` 生成静态网站。单独运行 `offline` 会先重新构建，再将所有运行资源嵌入根目录的 `Aurora.html`。基础图像已包含，无需重新生成角色素材。
 
-- `GAME_DESIGN.md` — 玩法设计、关卡结构、物理与数值
-- `ART_GUIDE.md` — 美术规范、角色一致性、素材生产流程
-- `DEVELOPMENT_LOG.md` — 开发过程、关键决策、问题修复与当前进度
-- `TEST_REPORT.md` — 测试环境、用例与结果、已知问题
-- `docs/ASSET_SOURCES.md` — 素材来源与加工记录（全部为项目自制/程序生成）
+## 自动化检查
 
-## 素材与版权
+先运行 `npm run offline`，再运行 `npm test`。脚本默认使用 Windows 上的 Edge，也可通过环境变量 `BROWSER` 指向本机 Chromium 系浏览器可执行文件。设置 `GL=1` 可让首章连续操作检查尝试 WebGL。
 
-角色形象、场景、道具均由本项目通过 AI 绘图生成并按统一规范加工，**未使用任何电影截图、商业游戏素材或第三方音乐**。背景音乐与音效全部由代码实时合成（原创音符数据），详见 `docs/ASSET_SOURCES.md`。
+- `tools/journey.mjs` 在第一章通过方向、跳跃、冲刺和施法输入从起点跑到终点，检查暂停、连击与通关。
+- `tools/chapters.mjs` 通过自动定位分段检查五章的检查点、移动平台、祭坛、首领、结算、解锁和结尾。该项不进行五章全程寻路。
+- `tools/trial.mjs` 模拟横屏触摸，检查试炼的冲刺、跳跃、施法、重开、出口条件和通关。
+- 旧有测试中部分坐标和菜单文案对应旧版，现已由上述三项替代。

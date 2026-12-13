@@ -1,122 +1,49 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, DEPTH } from '../config.js';
-import { FONT, makePillButton } from '../ui/UiFactory.js';
-import { getSfx } from '../systems/Audio.js';
-import LEVELS from '../data/levels.js';
-
+import { frame, label, button, rule, serif, gold, ice, names, par, fmt } from '../ui/Aurora.js';
+import { getMusic } from '../systems/Audio.js';
 export default class LevelCompleteScene extends Phaser.Scene {
   constructor() {
     super('LevelComplete');
   }
-
-  init(data) {
-    this.levelId = data.levelId;
-    this.crystals = data.crystals || 0;
-    this.snowflakes = data.snowflakes || 0;
-    this.isFinal = data.isFinal || this.levelId >= 5;
-  }
-
-  create() {
-    const cx = GAME_WIDTH / 2;
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x061c2e, 0.62).setOrigin(0).setInteractive();
-
-    const panelH = 560;
-    this.add
-      .nineslice(cx, GAME_HEIGHT / 2, 'ui-panel', undefined, 860, panelH, 24, 24, 24, 24)
-      .setAlpha(0.97)
-      .setDepth(DEPTH.hud + 2);
-
-    this.add
-      .text(cx, GAME_HEIGHT / 2 - 208, this.isFinal ? '冰雪王国得救啦！' : '过关啦！', {
-        fontFamily: FONT,
-        fontSize: 62,
-        color: '#ffffff',
-        fontStyle: 'bold',
-        stroke: '#12314a',
-        strokeThickness: 9,
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.hud + 3);
-
-    this.add
-      .text(cx, GAME_HEIGHT / 2 - 146, LEVELS[this.levelId - 1].name, {
-        fontFamily: FONT,
-        fontSize: 30,
-        color: '#cfeaff',
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.hud + 3);
-
-    // 星星
-    const stars = this.crystals >= 5 ? 3 : this.crystals >= 3 ? 2 : 1;
-    for (let i = 0; i < 3; i++) {
-      const s = this.add
-        .image(cx - 110 + i * 110, GAME_HEIGHT / 2 - 52, i < stars ? 'star' : 'icon-star-empty')
-        .setDisplaySize(92, 92)
-        .setDepth(DEPTH.hud + 3)
-        .setScale(0);
-      this.tweens.add({
-        targets: s,
-        scale: i < stars ? 1 : 0.8,
-        alpha: i < stars ? 1 : 0.6,
-        duration: 380,
-        delay: 220 + i * 180,
-        ease: 'Back.easeOut',
-      });
-    }
-
-    this.add
-      .text(cx, GAME_HEIGHT / 2 + 46, `收集雪花 ${this.snowflakes}   魔法冰晶 ${this.crystals}`, {
-        fontFamily: FONT,
-        fontSize: 30,
-        color: '#eaf7ff',
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.hud + 3);
-
-    const gs = this.scene.get('Game');
-
-    if (this.isFinal) {
-      this.makeBtn(cx, GAME_HEIGHT / 2 + 150, 460, 86, '看看结局', () => {
-        this.scene.stop('Game');
-        this.scene.stop('Hud');
-        this.scene.start('Ending');
-      });
-    } else {
-      this.makeBtn(cx - 210, GAME_HEIGHT / 2 + 150, 300, 82, '下一关', () => {
-        const next = this.levelId + 1;
-        this.scene.stop('Hud');
-        this.scene.stop('Game');
-        this.scene.start('Game', { levelId: next });
-      });
-      this.makeBtn(cx + 130, GAME_HEIGHT / 2 + 150, 240, 82, '再玩一次', () => {
-        this.scene.stop('Game');
-        this.scene.start('Game', { levelId: this.levelId });
-      });
-      this.makeBtn(cx, GAME_HEIGHT / 2 + 238, 260, 70, '关卡地图', { fontSize: 28 }, () => {
-        this.scene.stop('Hud');
-        this.scene.stop('Game');
-        this.scene.start('WorldMap');
-      });
-    }
-
-    this.add
-      .text(cx, GAME_HEIGHT / 2 + 254, this.isFinal ? '' : '', { fontFamily: FONT, fontSize: 1 })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.hud);
-  }
-
-  makeBtn(x, y, w, h, label, arg5, arg6) {
-    const opts = typeof arg5 === 'object' ? arg5 : {};
-    const onClick = typeof arg5 === 'function' ? arg5 : arg6;
-    const btn = makePillButton(this, x, y, w, h, label, { fontSize: 32, ...opts });
-    btn.container.setDepth(DEPTH.hud + 5);
-    btn.zone.setDepth(DEPTH.hud + 6);
-    btn.zone.on('pointerover', () => this.tweens.add({ targets: btn.container, scale: 1.04, duration: 100 }));
-    btn.zone.on('pointerout', () => this.tweens.add({ targets: btn.container, scale: 1, duration: 100 }));
-    btn.zone.on('pointerdown', () => {
-      getSfx(this.game).play('select');
-      this.time.delayedCall(100, onClick);
+  create(d) {
+    const id = d.levelId;
+    this.add.rectangle(640, 360, 1280, 720, 0x020e21, 0.63).setInteractive();
+    frame(this, 640, 360, 780, 550, 0.9);
+    label(this, 640, 143, names[id - 1] + '   ·   章节完成', 35, ice, serif);
+    rule(this, 640, 192, 520);
+    const rank = label(this, 453, 300, d.rank, 132, gold, serif);
+    this.tweens.add({
+      targets: rank,
+      scale: { from: 2, to: 1 },
+      alpha: { from: 0, to: 1 },
+      duration: 540,
+      ease: 'Cubic.easeOut',
     });
+    label(this, 453, 396, d.best ? '刷新纪录' : '章节评价', 22, gold);
+    const lines = [
+      ['用时  ' + fmt(d.time) + '  /  ' + par[id - 1] + ' 秒', d.time <= par[id - 1] * 1000],
+      ['受伤  ' + d.hits + ' 次', !d.hits],
+      ['最高连击  ' + d.chain + '  /  8', d.chain >= 8],
+    ];
+    lines.forEach(([t, ok], i) =>
+      label(this, 590, 252 + i * 64, (ok ? '◆   ' : '◇   ') + t, 23, ok ? gold : ice, undefined, 0),
+    );
+    label(
+      this,
+      640,
+      466,
+      '雪花   ' + d.snowflakes + '      ·      冰晶   ' + d.crystals + '      ·      得分   ' + d.score,
+      23,
+    );
+    const go = (to, levelId) => {
+      getMusic(this.game).stop();
+      this.scene.stop('Game');
+      this.scene.start(to, { levelId });
+    };
+    const next = () => (id === 5 ? go('Ending') : go('Game', id + 1));
+    button(this, 417, 556, 186, '章节选择', () => go('WorldMap'));
+    button(this, 627, 556, 186, '再来一次', () => go('Game', id));
+    button(this, 852, 556, 218, id === 5 ? '查看终章' : '下一章', next, true);
+    this.input.keyboard.once('keydown-ENTER', next);
   }
 }

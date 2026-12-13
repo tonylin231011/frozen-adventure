@@ -4,7 +4,7 @@ import { getSfx } from '../systems/Audio.js';
 
 /** 简单粒子爆散（复用同一套资源，避免重复创建发射器） */
 export function burst(scene, x, y, key = 'spark-ice', count = 12, spread = 120) {
-  const em = scene.burstEmitter;
+  const em = key === 'spark-gold' ? scene.goldEmitter : scene.burstEmitter;
   // 场景重启后旧的发射器已被销毁（anims 变成 null），此时不能再往里发粒子
   if (!em || !em.anims) return;
   em.emitParticleAt(x, y, count);
@@ -23,6 +23,15 @@ export function ensureBurstEmitter(scene) {
   });
   em.setDepth(DEPTH.particles);
   scene.burstEmitter = em;
+  scene.goldEmitter = scene.add
+    .particles(0, 0, 'spark-gold', {
+      speed: { min: 100, max: 360 },
+      gravityY: 240,
+      lifespan: 820,
+      scale: { start: 0.55, end: 0 },
+      emitting: false,
+    })
+    .setDepth(101);
 }
 
 /**
@@ -214,11 +223,14 @@ export class Snowball {
       if (this.actor.x > this.homeX + this.range) this.dir = -1;
       if (this.actor.x < this.homeX - this.range) this.dir = 1;
       this.body.setVelocityX(this.dir * this.speed);
-      this.visual.rotation += (this.dir * this.speed * dt) / 58 / 1000 * 8;
+      this.visual.rotation += ((this.dir * this.speed * dt) / 58 / 1000) * 8;
     } else {
       this.frozenTimer -= dt;
       this.body.setVelocityX(0);
-      if (this.frozenTimer <= 0) this.frozenTimer = 0;
+      if (this.frozenTimer <= 0) {
+        this.frozenTimer = 0;
+        this.visual.clearTint();
+      }
     }
     this.visual.x = this.actor.x;
     this.visual.y = this.actor.y;
@@ -290,6 +302,7 @@ export class Icicle {
   shatter() {
     if (this.dead || this.state === 'gone') return;
     this.state = 'gone';
+    this.body.enable = false;
     this.timer = 3600;
     this.body.setAllowGravity(false);
     this.body.setVelocity(0, 0);
@@ -300,6 +313,8 @@ export class Icicle {
   }
 
   respawn() {
+    this.body.enable = true;
+    this.body.reset(this.homeX, this.homeY + this.halfH);
     this.state = 'idle';
     this.actor.setPosition(this.homeX, this.homeY + this.halfH);
     this.body.setAllowGravity(false);
@@ -324,9 +339,7 @@ export class StormCloud {
     this.spawnTimer = 2200;
     this.hitCooldown = 0;
 
-    this.visual = scene.add
-      .sprite(cfg.x, this.baseY, 'boss-cloud-0')
-      .setDepth(DEPTH.enemies + 5);
+    this.visual = scene.add.sprite(cfg.x, this.baseY, 'boss-cloud-0').setDepth(DEPTH.enemies + 5);
     this.visual.setDisplaySize(520, 400);
 
     this.actor = scene.add.rectangle(cfg.x, this.baseY, 380, 300, 0xffffff, 0);
@@ -359,7 +372,7 @@ export class StormCloud {
     this.scene.time.delayedCall(160, () => {
       if (this.visual.active) this.visual.clearTint();
     });
-    this.scene.cameras.main.shake(220, 0.012);
+    this.scene.impact(220, 0.012);
     burst(this.scene, this.x, this.actor.y, 'spark-gold', 14);
     getSfx(this.scene.game).play('boss-hit');
     if (this.hp <= 0) this.die();
@@ -385,13 +398,17 @@ export class StormCloud {
   update(dt, player) {
     if (this.dead) return;
     this.hitCooldown = Math.max(0, this.hitCooldown - dt);
+    if (player.x < 3550 || player.dead) return;
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
-      this.spawnTimer = 2600;
-      this.scene.spawnBossIcicle(this.homeX + Phaser.Math.Between(-260, 260), 60);
+      const enraged = this.hp <= this.maxHp / 2;
+      this.spawnTimer = (enraged ? 1300 : 2100) * (this.scene.trial ? 0.8 : 1);
+      const x = player.x + Phaser.Math.Clamp(player.vx * 0.28, -110, 110);
+      for (const offset of enraged ? [-190, 0, 190] : [0]) this.scene.warnAt(x + offset);
     }
     this.actor.y = this.visual.y;
-    this.visual.x = this.homeX + Math.sin(this.phase) * 40;
+    this.actor.x = this.visual.x;
+    this.visual.x = this.homeX + Math.sin(this.phase) * 142;
     this.phase += dt / 1600;
   }
 }

@@ -1,69 +1,34 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, DEPTH } from '../config.js';
-import { FONT, makePillButton } from '../ui/UiFactory.js';
-import { getSfx, getMusic } from '../systems/Audio.js';
-
+import { frame, label, button, rule, serif, gold, ice, names, par } from '../ui/Aurora.js';
+import { getMusic } from '../systems/Audio.js';
 export default class PauseScene extends Phaser.Scene {
   constructor() {
     super('Pause');
   }
-
-  init(data) {
-    this.levelId = data.levelId;
-  }
-
   create() {
-    const gs = this.scene.get('Game');
-    this.gs = gs;
-
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x061c2e, 0.62).setOrigin(0).setInteractive();
-
-    this.add
-      .nineslice(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'ui-panel', undefined, 620, 480, 24, 24, 24, 24)
-      .setAlpha(0.96)
-      .setDepth(DEPTH.hud + 2);
-
-    this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 168, '暂停中', {
-        fontFamily: FONT,
-        fontSize: 56,
-        color: '#ffffff',
-        fontStyle: 'bold',
-        stroke: '#12314a',
-        strokeThickness: 8,
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.hud + 3);
-
-    this.makeBtn(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 66, 380, 82, '继续游戏', () => {
+    const game = this.scene.get('Game');
+    this.add.rectangle(640, 360, 1280, 720, 0x020e21, 0.62).setInteractive();
+    frame(this, 640, 360, 520, 524);
+    label(this, 640, 161, names[game.levelId - 1] + '    /    暂停', 36, ice, serif);
+    rule(this, 640, 207, 330);
+    label(this, 640, 248, '目标 ' + par[game.levelId - 1] + ' 秒   ·   无伤   ·   8 连击', 20, gold);
+    const resume = () => {
       this.scene.stop();
-      gs.resumeFromPause();
-    });
-
-    this.makeBtn(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 34, 380, 82, '重新开始', () => {
+      game.resumeFromPause();
+    };
+    button(this, 640, 326, 308, '继续冒险', resume, true);
+    button(this, 640, 410, 308, '重新挑战', () => {
       this.scene.stop();
-      gs.restartLevel();
+      game.restartLevel();
     });
-
-    this.makeBtn(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 134, 380, 82, '关卡地图', () => {
-      this.scene.stop();
-      gs.gotoMap();
+    button(this, 640, 494, 308, '返回主界面', () => {
+      this.scene.stop('Game');
+      this.scene.stop('Hud');
+      getMusic(this.game).stop();
+      this.scene.start('Menu');
     });
-
-    this.input.keyboard.on('keydown-ESC', () => {
-      this.scene.stop();
-      gs.resumeFromPause();
-    });
-  }
-
-  makeBtn(x, y, w, h, label, onClick) {
-    const btn = makePillButton(this, x, y, w, h, label, { fontSize: 34 });
-    btn.zone.setDepth(DEPTH.hud + 4);
-    btn.zone.on('pointerover', () => this.tweens.add({ targets: btn.container, scale: 1.04, duration: 100 }));
-    btn.zone.on('pointerout', () => this.tweens.add({ targets: btn.container, scale: 1, duration: 100 }));
-    btn.zone.on('pointerdown', () => {
-      getSfx(this.game).play('select');
-      this.time.delayedCall(100, onClick);
-    });
+    label(this, 640, 563, '空格 跳跃     J 施法     K 冲刺', 19);
+    this.input.keyboard.on('keydown-ESC', resume);
+    this.input.keyboard.on('keydown-P', resume);
   }
 }

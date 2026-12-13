@@ -112,13 +112,13 @@ export default class Player {
     this.body.setVelocity(dir * TUNING.hurtKnockback, -300);
     this.play('elsa-hurt', true);
     this.sfx.play('hurt');
-    this.scene.cameras.main.shake(180, 0.006);
+    this.scene.impact(180, 0.006);
     return true;
   }
 
   startCast() {
-    this.castTimer = 500;
-    this.lockTimer = 500;
+    this.castTimer = 315;
+
     this.play('elsa-magic', true);
   }
 
@@ -168,7 +168,7 @@ export default class Player {
       else vx -= Math.sign(vx) * drop;
     }
     if (this.windOffset) {
-      vx = Phaser.Math.Clamp(vx + this.windOffset, -TUNING.runSpeed * 1.3, TUNING.runSpeed * 1.3);
+      vx = Phaser.Math.Clamp(vx + this.windOffset * dt * 4, -TUNING.runSpeed * 1.3, TUNING.runSpeed * 1.3);
     }
     this.body.setVelocityX(vx);
 
@@ -180,6 +180,7 @@ export default class Player {
       this.coyote = 0;
       this.holdTimer = 0;
       this.onGround = false;
+      this.cut = false;
       this.jumpPuff();
       this.sfx.play('jump');
       this.play('elsa-jump', true);
@@ -193,7 +194,8 @@ export default class Player {
       } else {
         this.body.setGravityY(0);
       }
-      if (!this.input.jumpHeld && this.body.velocity.y < -180) {
+      if (!this.input.jumpHeld && !this.cut && this.body.velocity.y < -180) {
+        this.cut = true;
         this.body.setVelocityY(this.body.velocity.y * TUNING.jumpCutFactor);
       }
     } else {
@@ -202,7 +204,7 @@ export default class Player {
 
     // ---------------- 落地 ----------------
     if (this.onGround && !this.prevOnGround) {
-      if (this.body.velocity.y > 300) {
+      if (this.beforeLanding > 300) {
         this.landTimer = 150;
         this.dust(7);
         this.sfx.play('land');
@@ -210,13 +212,14 @@ export default class Player {
       this.body.setVelocityY(0);
     }
 
+    this.beforeLanding = this.vy;
     this.lockTimer = Math.max(0, this.lockTimer - dtMs);
     this.castTimer = Math.max(0, this.castTimer - dtMs);
     this.landTimer = Math.max(0, this.landTimer - dtMs);
     this.invulnTimer = Math.max(0, this.invulnTimer - dtMs);
 
     // ---------------- 动画状态 ----------------
-    if (this.lockTimer > 0) {
+    if (this.lockTimer > 0 || this.castTimer > 0) {
       if (this.castTimer > 0) this.play('elsa-magic');
       else if (this.animState !== 'elsa-hurt') this.play('elsa-hurt');
     } else if (this.landTimer > 0 && this.onGround) {

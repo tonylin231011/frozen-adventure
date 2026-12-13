@@ -86,10 +86,10 @@ export const IMAGES = [
   { key: 'bg5-midband', path: `${BASE}bg/level5-mid-band.webp` },
 
   // ---------- UI ----------
+  { key: 'aurora', path: BASE + 'ui/aurora.png' },
   { key: 'menu-bg', path: `${BASE}ui/menu-bg.webp` },
   { key: 'elsa-portrait', path: `${BASE}ui/elsa-portrait.webp` },
 ];
-
 
 /**
  * 背景音乐由 src/systems/Music.js 实时合成（原创音符数据，无需音频文件），

@@ -14,10 +14,10 @@ export default class PreloadScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     const cy = GAME_HEIGHT / 2;
 
-    const bg = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x0d2a4a).setOrigin(0);
+    const bg = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x04142c).setOrigin(0);
     bg.setAlpha(0.98);
     this.add
-      .text(cx, cy - 120, '冰雪奇缘：魔法王国大冒险', {
+      .text(cx, cy - 120, '极 光 之 誓', {
         fontFamily: FONT,
         fontSize: 52,
         color: '#eaf6ff',
@@ -25,7 +25,7 @@ export default class PreloadScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.add
-      .text(cx, cy - 56, 'Loading...', {
+      .text(cx, cy - 56, 'F R O Z E N    A D V E N T U R E', {
         fontFamily: FONT,
         fontSize: 26,
         color: '#9ecfea',
@@ -33,16 +33,16 @@ export default class PreloadScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const barW = 620;
-    this.barBg = this.add.rectangle(cx, cy + 20, barW, 26, 0x1c4a6e).setOrigin(0.5);
+    this.barBg = this.add.rectangle(cx, cy + 20, barW, 8, 0x1c4a6e).setOrigin(0.5);
     this.barBg.setStrokeStyle(3, 0x7fc4ea, 0.7);
-    this.barFill = this.add.rectangle(cx - barW / 2 + 3, cy + 20, 1, 20, 0x9fe0ff).setOrigin(0, 0.5);
+    this.barFill = this.add.rectangle(cx - barW / 2 + 3, cy + 20, 1, 4, 0x9fe0ff).setOrigin(0, 0.5);
 
     this.pctText = this.add
       .text(cx, cy + 66, '0%', { fontFamily: FONT, fontSize: 24, color: '#cfe9ff' })
       .setOrigin(0.5);
 
-    IMAGES.forEach((a) => this.load.image(a.key, a.path));
-    AUDIO.forEach((a) => this.load.audio(a.key, a.path));
+    IMAGES.forEach((a) => this.load.image(a.key, window.__OFFLINE__?.[a.path] || a.path));
+    AUDIO.forEach((a) => this.load.audio(a.key, window.__OFFLINE__?.[a.path] || a.path));
 
     this.load.on('progress', (v) => {
       this.barFill.width = Math.max(1, (barW - 6) * v);

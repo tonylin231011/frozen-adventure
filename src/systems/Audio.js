@@ -81,6 +81,17 @@ export class SfxEngine {
     this.master.gain.value = Math.max(0.05, vol);
 
     switch (name) {
+      case 'dash':
+        this._noise(0.34, 1650, 0.18, 'bandpass');
+        this._tone(410, 75, 0.31, 'sine', 0.23);
+        break;
+      case 'surge':
+        this._noise(1, 1100, 0.2, 'lowpass');
+        this._tone(145, 44, 1.6, 'sine', 0.36);
+        [294, 440, 587, 740, 880, 1175].forEach((f, i) =>
+          this._tone(f, f * 1.002, 1.28, 'sine', 0.13, i * 0.066),
+        );
+        break;
       case 'jump':
         this._tone(330, 620, 0.14, 'sine', 0.18);
         this._noise(0.06, 1400, 0.06, 'highpass');
@@ -169,7 +180,6 @@ export class SfxEngine {
     }
   }
 }
-
 
 let sfxSingleton = null;
 

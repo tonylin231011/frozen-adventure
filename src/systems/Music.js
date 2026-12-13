@@ -159,7 +159,8 @@ export class MusicManager {
       conv.connect(this.wet);
       this.wet.connect(c.destination);
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (this.ctx.state === 'suspended' && navigator.userActivation?.hasBeenActive)
+      this.ctx.resume().catch(() => {});
     return true;
   }
 
@@ -213,7 +214,7 @@ export class MusicManager {
   }
 
   _tick() {
-    if (!this.ctx || !this.theme || this.paused) return;
+    if (!this.ctx || !this.theme || this.paused || this.ctx.state === 'suspended') return;
     const stepDur = 60 / this.theme.tempo / 4;
     const horizon = this.ctx.currentTime + 0.8;
     let guard = 0;

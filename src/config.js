@@ -8,20 +8,20 @@ export const GAME_HEIGHT = 720;
 export const STORAGE_KEY = 'frozen_adventure_save_v1';
 
 export const TUNING = {
-  gravity: 780,
+  gravity: 1190,
 
   // ---- 艾莎移动 ----
-  runSpeed: 300,
-  runAccel: 1500,
-  runDecel: 1900,
-  airAccel: 1000,
-  airDrag: 600,
+  runSpeed: 372,
+  runAccel: 2520,
+  runDecel: 2950,
+  airAccel: 1830,
+  airDrag: 1230,
 
   // 冰面（第二关等）：加速度低、阻力极低 → 惯性滑行
   iceAccelFactor: 0.45,
   iceDecelFactor: 0.12,
 
-  jumpVelocity: -690,
+  jumpVelocity: -782,
   jumpCutFactor: 0.42, // 提前松手 → 矮跳
   holdGlideGravityFactor: 0.62, // 按住跳跃键上升时重力减免
   coyoteTime: 130, // ms，离开平台后仍可起跳
@@ -33,10 +33,10 @@ export const TUNING = {
 
   // ---- 魔法 ----
   magicCooldown: 1500, // ms
-  magicRangeX: 230,
-  magicRangeY: 150,
+  magicRangeX: 350,
+  magicRangeY: 216,
   icePlatformLife: 4200,
-  icePlatformWidth: 130,
+  icePlatformWidth: 166,
   icePlatformHeight: 26,
 
   // ---- 生命 ----

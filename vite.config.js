@@ -12,7 +12,7 @@ function classicScriptPlugin() {
     enforce: 'post',
     apply: 'build',
     closeBundle() {
-      const file = path.resolve(__dirname, 'dist/index.html');
+      const file = path.resolve(process.cwd(), 'dist/index.html');
       if (!fs.existsSync(file)) return;
       const html = fs.readFileSync(file, 'utf8');
       const fixed = html
@@ -54,3 +54,4 @@ export default defineConfig({
     },
   },
 });
+

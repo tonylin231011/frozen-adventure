@@ -3,15 +3,17 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "《冰雪奇缘：魔法王国大冒险》 - HTML5 2D cartoon side-scrolling adventure for kids 5-6",
+  "description": "极光之誓 · 五章横版冰雪冒险",
   "scripts": {
-    "dev": "vite --host",
-    "build": "vite build",
-    "preview": "vite preview --host",
+    "dev": "vite --configLoader runner --host",
+    "build": "vite build --configLoader runner",
+    "preview": "vite preview --configLoader runner --host",
     "assets": "python tools/build_assets.py",
     "elsa": "python tools/process_elsa.py",
-    "test:play": "node tools/playtest.mjs",
-    "test:run": "node tools/autorun.mjs"
+    "test:play": "node tools/chapters.mjs && node tools/trial.mjs",
+    "test:run": "node tools/journey.mjs",
+    "offline": "npm run build && node tools/solo.mjs",
+    "test": "node tools/journey.mjs && node tools/chapters.mjs && node tools/trial.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"
