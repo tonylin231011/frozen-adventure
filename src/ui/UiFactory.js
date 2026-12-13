@@ -365,13 +365,10 @@ export function makeRoundButton(scene, x, y, radius, iconKey, opts = {}) {
   return { img, icon, zone, radius };
 }
 
-/** 圆角胶囊按钮 + 文本（直接绘制，任意尺寸都不变形） */
-export function makePillButton(scene, x, y, w, h, label, opts = {}) {
-  const container = scene.add.container(x, y);
-  const fill = opts.fill !== undefined ? opts.fill : 0xfff6e2;
-  const border = opts.border !== undefined ? opts.border : 0xe0a94f;
-  const gg = scene.add.graphics();
+/** 把胶囊外形画到一个 Graphics 上（可重复调用，用于切换开关配色） */
+export function paintPill(gg, w, h, fill = 0xfff6e2, border = 0xe0a94f) {
   const r = h / 2;
+  gg.clear();
   gg.fillStyle(0x17395a, 0.3);
   gg.fillRoundedRect(-w / 2 + 2, -h / 2 + 5, w - 4, h - 4, r);
   gg.fillStyle(fill, 1);
@@ -380,6 +377,15 @@ export function makePillButton(scene, x, y, w, h, label, opts = {}) {
   gg.fillRoundedRect(-w / 2 + 16, -h / 2 + 8, w - 32, Math.max(10, h / 2 - 14), 10);
   gg.lineStyle(4, border, 1);
   gg.strokeRoundedRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, r - 1);
+}
+
+/** 圆角胶囊按钮 + 文本（直接绘制，任意尺寸都不变形） */
+export function makePillButton(scene, x, y, w, h, label, opts = {}) {
+  const container = scene.add.container(x, y);
+  const fill = opts.fill !== undefined ? opts.fill : 0xfff6e2;
+  const border = opts.border !== undefined ? opts.border : 0xe0a94f;
+  const gg = scene.add.graphics();
+  paintPill(gg, w, h, fill, border);
 
   const txt = scene.add
     .text(0, 0, label, {
@@ -397,5 +403,5 @@ export function makePillButton(scene, x, y, w, h, label, opts = {}) {
     .setOrigin(0.5)
     .setDepth(2001)
     .setInteractive({ useHandCursor: true });
-  return { container, zone, txt, nine: gg };
+  return { container, zone, txt, gg, w, h };
 }

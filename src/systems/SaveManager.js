@@ -9,7 +9,7 @@ const DEFAULT_SAVE = () => ({
   settings: {
     music: true,
     sfx: true,
-    musicVolume: 0.65,
+    musicVolume: 0.5,
     sfxVolume: 0.85,
     assist: true, // 辅助模式：更宽的跳跃宽容度 / 更明显的提示
     shake: true,

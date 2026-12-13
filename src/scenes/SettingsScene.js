@@ -1,8 +1,14 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, DEPTH } from '../config.js';
-import { FONT, makePillButton, makeRoundButton } from '../ui/UiFactory.js';
+import { FONT, makePillButton, makeRoundButton, paintPill } from '../ui/UiFactory.js';
 import SaveManager from '../systems/SaveManager.js';
 import { getSfx, getMusic } from '../systems/Audio.js';
+
+// 开关按钮配色：开 = 暖黄，关 = 奶白
+const OPEN_FILL = 0xffe6a3;
+const OPEN_BORDER = 0xe8a23a;
+const CLOSED_FILL = 0xfff6e2;
+const CLOSED_BORDER = 0xe0a94f;
 
 export default class SettingsScene extends Phaser.Scene {
   constructor() {
@@ -63,16 +69,18 @@ export default class SettingsScene extends Phaser.Scene {
       .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud + 1);
 
-    const btn = makePillButton(this, x + 300, y, 170, 68, SaveManager.settings[key] ? '开' : '关', {
+    const on = !!SaveManager.settings[key];
+    const btn = makePillButton(this, x + 300, y, 170, 68, on ? '开' : '关', {
       fontSize: 30,
-      texKey: SaveManager.settings[key] ? 'ui-btn-yellow' : 'ui-btn',
+      fill: on ? OPEN_FILL : CLOSED_FILL,
+      border: on ? OPEN_BORDER : CLOSED_BORDER,
     });
     btn.zone.setDepth(DEPTH.hud + 2);
     btn.zone.on('pointerdown', () => {
       const v = !SaveManager.settings[key];
       SaveManager.setSetting(key, v);
       btn.txt.setText(v ? '开' : '关');
-      btn.nine.setTexture(v ? 'ui-btn-yellow' : 'ui-btn');
+      paintPill(btn.gg, btn.w, btn.h, v ? OPEN_FILL : CLOSED_FILL, v ? OPEN_BORDER : CLOSED_BORDER);
       getSfx(this.game).play('ui');
       getMusic(this.game).refresh(this);
     });
